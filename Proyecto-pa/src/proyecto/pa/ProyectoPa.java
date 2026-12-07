@@ -7,6 +7,8 @@ package proyecto.pa;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  *
@@ -18,6 +20,7 @@ public class ProyectoPa {
      * @param args the command line arguments
      */
     static HashMap<String, List<String>> vecinos = new HashMap();
+    static TreeMap<String, Integer> casillas = new TreeMap();
     public static void main(String[] args) {
         int[][] matriz = {
             {5, 3, 0, 0, 7, 0, 0, 0, 0},
@@ -30,6 +33,15 @@ public class ProyectoPa {
             {0, 0, 0, 4, 1, 9, 0, 0, 5},
             {0, 0, 0, 0, 8, 0, 0, 7, 9}
         };
+        
+        // Construir casillas de la matriz
+        for(int i = 0; i < matriz.length; i++) {
+            for(int j = 0; j < matriz[i].length; j++) {
+                String coordenada = String.format("[%s][%s]", i, j);
+                Casilla ca = new Casilla(coordenada, matriz[i][j]);
+                casillas.put(ca.getCoordenada(), ca.getValor());
+            }
+        }
         
         for(int i = 0; i < matriz.length; i++) {
             if(i % 3 == 0) {
@@ -46,22 +58,63 @@ public class ProyectoPa {
         System.out.println("+-------+-------+-------+");
         
         resolver(matriz);
-        //System.out.println(vecinos.get("[0][0]").size());
-        for(String i: vecinos.keySet()) {
-            System.out.println(i + " tiene vecinos a " + vecinos.get(i));
+        
+          for(int i = 0; i < matriz.length; i++) {
+            if(i % 3 == 0) {
+                System.out.println("+-------+-------+-------+");
+            }
+            for(int j = 0; j < matriz[i].length; j++) {
+                if(j % 3 == 0) {
+                    System.out.print("| ");
+                }
+                System.out.print(casillas.get(String.format("[%s][%s]", i, j)) + " ");
+            }
+            System.out.print("|\n");
         }
+        System.out.println("+-------+-------+-------+");
     }
     
     public static void resolver(int[][] matriz) {
-        for(int i = 0; i < matriz.length / 3; i++) {
-            for(int j = 0; j < matriz[i].length / 3; j++) {
+        for(int i = 0; i < matriz.length; i++) {
+            for(int j = 0; j < matriz[i].length; j++) {
                 calcularVecinos(matriz, i, j);
+            }
+        }
+        
+        for(int i = 0; i < matriz.length; i++) {
+            for(int j = 0; j < matriz[i].length; j++) {
+                String coordenadaActual = String.format("[%s][%s]", i, j);
+                int valorActual = casillas.get(coordenadaActual);
+                if(valorActual == 0) {
+                    int nuevoValor = nuevoValorCasilla(coordenadaActual);
+                    casillas.replace(coordenadaActual, valorActual, nuevoValor);
+                }
             }
         }
     }
     
+    public static int nuevoValorCasilla(String casillaActual) {
+        TreeSet<Integer> numeros = new TreeSet();
+        for (int i = 0; i < vecinos.get(casillaActual).size(); i++) {
+            int valorNumero = casillas.get(vecinos.get(casillaActual).get(i));
+            if(valorNumero != 0) {
+                numeros.add(valorNumero);
+            }
+        }
+        
+        // Recorre para encontrar el numero menor disponible
+        for(int i = 1; i < 10; i++) {
+            if(!numeros.contains(i)) {
+                System.out.println("minimo: " + i);
+                return i;
+            }
+        }
+        System.out.println("estan todas las opciones ocupadas");
+        return 0;
+    }
+    
     public static void calcularVecinos(int[][] matriz, int row, int col) {
-        ArrayList<String> v = new ArrayList();
+        ArrayList<String> vecinosCasilla = new ArrayList();
         // Recorre el cuadrado de la casilla 
         int srow = ((row / 3) * 3);
         int scol = ((col / 3) * 3);
@@ -69,8 +122,8 @@ public class ProyectoPa {
             for (int j = scol; j < scol + 3; j++) {
                 // Comprueba que no sea él mismo
                 if (!(i == row && j == col)) {
-                    v.add(String.format("[%s][%s]", i, j));
-                    //v.add("[" + i + "]" + "[" + j + "]");
+                    String coordenada = String.format("[%s][%s]", i, j);
+                    vecinosCasilla.add(coordenada);
                 }
             }
         }
@@ -80,12 +133,13 @@ public class ProyectoPa {
                 if(i == row || j == col) {
                     // Comprueba que no sea él mismo
                     if (!(i == row && j == col)) {
-                        v.add(String.format("[%s][%s]", i, j));
-                        //v.add("[" + i + "]" + "[" + j + "]");
+                        String coordenada = String.format("[%s][%s]", i, j);
+                        vecinosCasilla.add(coordenada);
                     }
                 }
             }
         }
-        vecinos.put("[" + row + "]" + "[" + col + "]", v);
+        String casillaActual = String.format("[%s][%s]", row, col);
+        vecinos.put(casillaActual, vecinosCasilla);
     }
 }
