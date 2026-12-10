@@ -57,9 +57,14 @@ public class ProyectoPa {
         }
         System.out.println("+-------+-------+-------+");
         
-        resolver(matriz);
+        if(resolverBacktracking(matriz)) {
+            System.out.println("Resuelto");
+        }
+        else {
+            System.out.println("Sudoku imposible");
+        }
         
-          for(int i = 0; i < matriz.length; i++) {
+        for(int i = 0; i < matriz.length; i++) {
             if(i % 3 == 0) {
                 System.out.println("+-------+-------+-------+");
             }
@@ -67,11 +72,72 @@ public class ProyectoPa {
                 if(j % 3 == 0) {
                     System.out.print("| ");
                 }
-                System.out.print(casillas.get(String.format("[%s][%s]", i, j)) + " ");
+                System.out.print(matriz[i][j] + " ");
             }
             System.out.print("|\n");
         }
         System.out.println("+-------+-------+-------+");
+        
+//          for(int i = 0; i < matriz.length; i++) {
+//            if(i % 3 == 0) {
+//                System.out.println("+-------+-------+-------+");
+//            }
+//            for(int j = 0; j < matriz[i].length; j++) {
+//                if(j % 3 == 0) {
+//                    System.out.print("| ");
+//                }
+//                System.out.print(casillas.get(String.format("[%s][%s]", i, j)) + " ");
+//            }
+//            System.out.print("|\n");
+//        }
+//        System.out.println("+-------+-------+-------+");
+    }
+    
+    public static boolean resolverBacktracking(int[][] matriz) {
+        for(int i = 0; i < matriz.length; i++) {
+            for (int j = 0; j < matriz[i].length; j++) {
+                if(matriz[i][j] == 0) {
+                    for(int k = 1; k <= 9; k++) {
+                        if(comprobarNumero(k, i, j, matriz)) {
+                            matriz[i][j] = k;
+                            
+                            if(resolverBacktracking(matriz)) {
+                                return true;
+                            }
+                            else {
+                                matriz[i][j] = 0;
+                            }
+                        }
+                    }
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    
+    public static boolean comprobarNumero(int numero, int row, int col, int[][] matriz) {
+        // Recorre el cuadrado de la casilla 
+        int srow = ((row / 3) * 3);
+        int scol = ((col / 3) * 3);
+        for (int i = srow; i < srow + 3; i++) {
+            for (int j = scol; j < scol + 3; j++) {
+                if (matriz[i][j] == numero) {
+                    return false;
+                }
+            }
+        }
+        // Recorre los vecinos de fila y columna
+        for (int i = 0; i < matriz.length; i++) {
+            for (int j = 0; j < matriz[i].length; j++) {
+                if (i == row || j == col) {
+                    if (matriz[i][j] == numero) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
     }
     
     public static void resolver(int[][] matriz) {
@@ -95,6 +161,7 @@ public class ProyectoPa {
     
     public static int nuevoValorCasilla(String casillaActual) {
         TreeSet<Integer> numeros = new TreeSet();
+        // Recorre los vecinos y guarda su valor en un set
         for (int i = 0; i < vecinos.get(casillaActual).size(); i++) {
             int valorNumero = casillas.get(vecinos.get(casillaActual).get(i));
             if(valorNumero != 0) {
@@ -102,7 +169,7 @@ public class ProyectoPa {
             }
         }
         
-        // Recorre para encontrar el numero menor disponible
+        // Recorre los valores de todos los vecinos para encontrar el numero menor disponible
         for(int i = 1; i < 10; i++) {
             if(!numeros.contains(i)) {
                 System.out.println("minimo: " + i);
