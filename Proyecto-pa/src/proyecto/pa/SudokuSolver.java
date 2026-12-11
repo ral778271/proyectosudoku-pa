@@ -24,6 +24,7 @@ public class SudokuSolver {
     private int indicePaso = 0;
     private boolean terminado = false;
     private boolean sinSolucion = false;
+    public int contadorComprobaciones = 0;
 
     public SudokuSolver() {
         reiniciar();
@@ -34,6 +35,7 @@ public class SudokuSolver {
     indicePaso = 0;
     terminado = false;
     sinSolucion = false;
+    contadorComprobaciones = 0;
 
     for (int i = 0; i < matrizInicial.length; i++) {
         for (int j = 0; j < matrizInicial[i].length; j++) {
@@ -55,6 +57,7 @@ public class SudokuSolver {
             for (int j = 0; j < matriz[i].length; j++) {
                 if (matriz[i][j] == 0) {
                     for (int k = 1; k <= 9; k++) {
+                        contadorComprobaciones++;
                         if (comprobarNumero(k, i, j, matriz)) {
                             matriz[i][j] = k;
 

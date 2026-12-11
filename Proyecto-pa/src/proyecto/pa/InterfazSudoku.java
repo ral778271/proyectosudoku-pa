@@ -20,7 +20,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
         initComponents();
         inicializarCeldasVisuales();
         setResizable(false);
-        setSize(420, 470);
+        setSize(420, 490);
         refrescarVista();
     }
     
@@ -52,6 +52,8 @@ public class InterfazSudoku extends javax.swing.JFrame {
         int[][] actual = solver.getMatriz();
         int[] celdaActiva = solver.getCeldaActualPaso();
         
+        jLabel1.setText("Numero de comprobaciones: " + solver.contadorComprobaciones);
+        
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
                 int val = actual[i][j];
@@ -61,7 +63,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
                     celdas[i][j].setForeground(java.awt.Color.BLACK);
                 } else {
                     celdas[i][j].setBackground(java.awt.Color.WHITE);
-                    celdas[i][j].setForeground(new java.awt.Color(25, 90, 180));
+                    celdas[i][j].setForeground(new java.awt.Color(180, 25, 40));
                     
                     if(celdaActiva != null && celdaActiva[0] == i && celdaActiva[1] == j) {
                         celdas[i][j].setBackground(new java.awt.Color(255, 248, 195));
@@ -87,6 +89,8 @@ public class InterfazSudoku extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         jButton3 = new javax.swing.JButton();
         jButton4 = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
+        jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -102,25 +106,35 @@ public class InterfazSudoku extends javax.swing.JFrame {
 
         jButton4.setText("Resolver con heurística");
 
+        jButton5.setText("Reiniciar");
+        jButton5.addActionListener(this::jButton5ActionPerformed);
+
+        jLabel1.setText("Numero de comprobaciones: ");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                .addGap(27, 27, 27)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(27, 27, 27)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jButton3)
-                                .addGap(18, 18, 18)
-                                .addComponent(jButton4))
-                            .addComponent(panelTablero, javax.swing.GroupLayout.PREFERRED_SIZE, 331, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jButton3)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton4))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(53, 53, 53)
                         .addComponent(jButton1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton2)))
+                        .addGap(59, 59, 59)
+                        .addComponent(jButton2)
+                        .addGap(51, 51, 51)
+                        .addComponent(jButton5))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(panelTablero, javax.swing.GroupLayout.PREFERRED_SIZE, 331, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addComponent(jLabel1)))))
                 .addGap(0, 35, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -130,13 +144,15 @@ public class InterfazSudoku extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton3)
                     .addComponent(jButton4))
-                .addGap(15, 15, 15)
-                .addComponent(panelTablero, javax.swing.GroupLayout.DEFAULT_SIZE, 209, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addComponent(panelTablero, javax.swing.GroupLayout.DEFAULT_SIZE, 254, Short.MAX_VALUE)
+                .addGap(11, 11, 11)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton2)
                     .addComponent(jButton1)
-                    .addComponent(jButton2))
-                .addGap(18, 18, 18))
+                    .addComponent(jButton5)))
         );
 
         pack();
@@ -156,6 +172,12 @@ public class InterfazSudoku extends javax.swing.JFrame {
         solver.darUnPaso();
         refrescarVista();
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        // TODO add your handling code here:
+        solver.reiniciar();
+        refrescarVista();
+    }//GEN-LAST:event_jButton5ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -187,6 +209,8 @@ public class InterfazSudoku extends javax.swing.JFrame {
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
+    private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel panelTablero;
     // End of variables declaration//GEN-END:variables
 }
