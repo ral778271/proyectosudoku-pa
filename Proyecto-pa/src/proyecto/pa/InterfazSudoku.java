@@ -12,7 +12,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(InterfazSudoku.class.getName());
     private final javax.swing.JTextField[][] celdas = new javax.swing.JTextField[9][9];
-    private final SudokuSolver solver = new SudokuSolver();
+    private final LogicaSudoku solver = new LogicaSudoku();
     /**
      * Creates new form InterfazSudoku
      */
@@ -20,7 +20,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
         initComponents();
         inicializarCeldasVisuales();
         setResizable(false);
-        setSize(420, 490);
+        setSize(420, 500);
         refrescarVista();
     }
     
@@ -32,14 +32,28 @@ public class InterfazSudoku extends javax.swing.JFrame {
                 celda.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
                 celda.setFont(fuente);
                 celda.setOpaque(true);
-                int top = (i % 3 == 0) ? 3 : 1;
-                int left = (j % 3 == 0) ? 3 : 1;
-                int bottom = (i == 8) ? 3 : 1;
-                int right = (j == 8) ? 3 : 1;
-                celda.setBorder(javax.swing.BorderFactory.createCompoundBorder(
-                javax.swing.BorderFactory.createMatteBorder(top, left, bottom, right, java.awt.Color.DARK_GRAY),
-                javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4)));
-
+                final int fila = i;
+                final int col = j;
+                
+                celda.addFocusListener(new java.awt.event.FocusAdapter() {
+                    @Override
+                    public void focusLost(java.awt.event.FocusEvent e) {
+                        String txt = celda.getText().trim();
+                        int val;
+                        if(txt.isEmpty()) {
+                            val = 0;
+                        }
+                        else {
+                            val = Integer.parseInt(txt);
+                        }
+                        //txt.isEmpty() ? 0 : Integer.parseInt(txt);
+                        solver.cambiarValor(fila, col, val);
+                        refrescarVista();
+                    }
+                });
+                
+                celda.setBorder(crearBordeCelda(i, j));
+                
                 celdas[i][j] = celda;
                 panelTablero.add(celda);
             }
@@ -74,6 +88,65 @@ public class InterfazSudoku extends javax.swing.JFrame {
             }
         }
     }
+    
+   private javax.swing.border.Border crearBordeCelda(int fila, int col) {
+    int top = (fila % 3 == 0) ? 2 : 1;
+    int left = (col % 3 == 0) ? 2 : 1;
+    int bottom = (fila == 8) ? 2 : 0;
+    int right = (col == 8) ? 2 : 0;
+
+    java.awt.Color cTop = (top == 2) ? java.awt.Color.DARK_GRAY : java.awt.Color.LIGHT_GRAY;
+    java.awt.Color cLeft = (left == 2) ? java.awt.Color.DARK_GRAY : java.awt.Color.LIGHT_GRAY;
+
+    return new javax.swing.border.Border() {
+        @Override
+        public void paintBorder(java.awt.Component c, java.awt.Graphics g, int x, int y, int width, int height) {
+            java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+
+            // 1. Líneas finas (empiezan después de la esquina para no pisar bordes gruesos)
+            if (top == 1) {
+                g2.setColor(cTop);
+                g2.fillRect(x + left, y, Math.max(0, width - left - right), top);
+            }
+            if (left == 1) {
+                g2.setColor(cLeft);
+                g2.fillRect(x, y + top, left, Math.max(0, height - top - bottom));
+            }
+
+            // 2. Líneas gruesas de bloques 3x3
+            if (top == 2) {
+                g2.setColor(cTop);
+                g2.fillRect(x, y, width, top);
+            }
+            if (left == 2) {
+                g2.setColor(cLeft);
+                g2.fillRect(x, y, left, height);
+            }
+
+            // 3. Bordes exteriores inferior y derecho
+            if (bottom > 0) {
+                g2.setColor(java.awt.Color.DARK_GRAY);
+                g2.fillRect(x, y + height - bottom, width, bottom);
+            }
+            if (right > 0) {
+                g2.setColor(java.awt.Color.DARK_GRAY);
+                g2.fillRect(x + width - right, y, right, height);
+            }
+
+            g2.dispose();
+        }
+
+        @Override
+        public java.awt.Insets getBorderInsets(java.awt.Component c) {
+            return new java.awt.Insets(top + 4, left + 4, bottom + 4, right + 4);
+        }
+
+        @Override
+        public boolean isBorderOpaque() {
+            return true;
+        }
+    };
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

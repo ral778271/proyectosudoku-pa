@@ -3,7 +3,7 @@ package proyecto.pa;
 import java.util.ArrayList;
 import java.util.List;
 
-public class SudokuSolver {
+public class LogicaSudoku {
 
     private final int[][] matrizInicial = {
         {5, 3, 0, 0, 7, 0, 0, 0, 0},
@@ -24,9 +24,10 @@ public class SudokuSolver {
     private int indicePaso = 0;
     private boolean terminado = false;
     private boolean sinSolucion = false;
+    
     public int contadorComprobaciones = 0;
 
-    public SudokuSolver() {
+    public LogicaSudoku() {
         reiniciar();
     }
 
@@ -99,7 +100,12 @@ public class SudokuSolver {
         return true;
     }
     
-    // Ejecuta UN solo paso del backtracking (asignar k o retroceder a 0)
+    public void cambiarValor(int fila, int col, int valor) {
+        matrizInicial[fila][col] = valor;
+        reiniciar();
+    }
+    
+    // Esto es simplemente para la demostracion, no es necesario y no resuelve el sudoku
     public boolean darUnPaso() {
         if (terminado || sinSolucion) {
             return false;
@@ -115,6 +121,7 @@ public class SudokuSolver {
         int inicioK = matriz[fila][col] + 1;
 
         for (int k = inicioK; k <= 9; k++) {
+            contadorComprobaciones++;
             if (comprobarNumero(k, fila, col, matriz)) {
                 matriz[fila][col] = k;
                 indicePaso++;
@@ -124,8 +131,7 @@ public class SudokuSolver {
                 return true;
             }
         }
-
-        // Ningún número 1..9 sirve aquí: retrocedemos (backtracking)
+        // 
         matriz[fila][col] = 0;
         indicePaso--;
         if (indicePaso < 0) {
