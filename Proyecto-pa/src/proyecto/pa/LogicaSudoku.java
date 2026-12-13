@@ -19,7 +19,6 @@ public class LogicaSudoku {
 
     private final int[][] matriz = new int[9][9];
     private final boolean[][] esFija = new boolean[9][9];
-    private final List<int[]> huecos = new ArrayList<>();
 
     public int contadorComprobaciones = 0;
     public boolean backtracking = true;
@@ -174,6 +173,7 @@ public class LogicaSudoku {
     private int indicePaso = 0;
     private boolean terminado = false;
     private boolean sinSolucion = false;
+    private final List<int[]> huecos = new ArrayList<>();
 
     public boolean darUnPaso() {
         if (terminado || sinSolucion) {
