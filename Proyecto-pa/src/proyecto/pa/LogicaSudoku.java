@@ -19,38 +19,39 @@ public class LogicaSudoku {
 
     private final int[][] matriz = new int[9][9];
     private final boolean[][] esFija = new boolean[9][9];
-    
     private final List<int[]> huecos = new ArrayList<>();
-    private int indicePaso = 0;
-    private boolean terminado = false;
-    private boolean sinSolucion = false;
-    
+
     public int contadorComprobaciones = 0;
+    public boolean backtracking = true;
 
     public LogicaSudoku() {
         reiniciar();
     }
 
     public void reiniciar() {
-    huecos.clear();
-    indicePaso = 0;
-    terminado = false;
-    sinSolucion = false;
-    contadorComprobaciones = 0;
+        huecos.clear();
+        indicePaso = 0;
+        terminado = false;
+        sinSolucion = false;
+        contadorComprobaciones = 0;
 
-    for (int i = 0; i < matrizInicial.length; i++) {
-        for (int j = 0; j < matrizInicial[i].length; j++) {
-            matriz[i][j] = matrizInicial[i][j];
-            esFija[i][j] = (matrizInicial[i][j] != 0);
-            if (!esFija[i][j]) {
-                huecos.add(new int[]{i, j});
+        for (int i = 0; i < matrizInicial.length; i++) {
+            for (int j = 0; j < matrizInicial[i].length; j++) {
+                matriz[i][j] = matrizInicial[i][j];
+                esFija[i][j] = (matrizInicial[i][j] != 0);
+                if (!esFija[i][j]) {
+                    huecos.add(new int[]{i, j});
+                }
             }
         }
     }
-}
 
     public boolean resolver() {
-        return resolverBacktracking(matriz);
+        if (backtracking) {
+            return resolverBacktracking(matriz);
+        } else {
+            return resolverHeuristica(matriz);
+        }
     }
 
     public boolean resolverBacktracking(int[][] matriz) {
@@ -58,7 +59,6 @@ public class LogicaSudoku {
             for (int j = 0; j < matriz[i].length; j++) {
                 if (matriz[i][j] == 0) {
                     for (int k = 1; k <= 9; k++) {
-                        contadorComprobaciones++;
                         if (comprobarNumero(k, i, j, matriz)) {
                             matriz[i][j] = k;
 
@@ -76,12 +76,69 @@ public class LogicaSudoku {
         return true;
     }
 
-    public boolean comprobarNumero(int numero, int row, int col, int[][] matriz) {
+    public boolean resolverHeuristica(int[][] matriz) {
+        int[] casilla = calcularCasillaConMenosOpciones(matriz);
+        if (casilla == null) {
+            return true;
+        }
+
+        int fila = casilla[0];
+        int col = casilla[1];
+        int numOpciones = casilla[2];
+        if (numOpciones == 0) {
+            return false;
+        }
+        for (int k = 1; k <= 9; k++) {
+            if (comprobarNumero(k, fila, col, matriz)) {
+                matriz[fila][col] = k;
+                if (resolverHeuristica(matriz)) {
+                    return true;
+                }
+                matriz[fila][col] = 0;
+            }
+        }
+        return false;
+    }
+
+    public int[] calcularCasillaConMenosOpciones(int[][] matriz) {
+        int menorNumeroOpciones = 999;
+        int fila = -99;
+        int columna = -99;
+        for (int i = 0; i < matriz.length; i++) {
+            for (int j = 0; j < matriz[i].length; j++) {
+                if (matriz[i][j] == 0) {
+                    int numOpciones = contarOpciones(i, j, matriz);
+                    if (numOpciones < menorNumeroOpciones) {
+                        menorNumeroOpciones = numOpciones;
+                        fila = i;
+                        columna = j;
+                    }
+                }
+            }
+        }
+        if (fila == -99) {
+            return null;
+        }
+        return new int[]{fila, columna, menorNumeroOpciones};
+    }
+
+    private int contarOpciones(int fila, int col, int[][] matriz) {
+        int contador = 0;
+        for (int k = 1; k <= 9; k++) {
+            if (comprobarNumero(k, fila, col, matriz)) {
+                contador++;
+            }
+        }
+        return contador;
+    }
+
+    public boolean comprobarNumero(int numero, int fila, int col, int[][] matriz) {
+        contadorComprobaciones++;
         // Recorre el cuadrado de la casilla
-        int srow = ((row / 3) * 3);
-        int scol = ((col / 3) * 3);
-        for (int i = srow; i < srow + 3; i++) {
-            for (int j = scol; j < scol + 3; j++) {
+        int filaInicialCuadrado = ((fila / 3) * 3);
+        int columnaInicialCuadrado = ((col / 3) * 3);
+        for (int i = filaInicialCuadrado; i < filaInicialCuadrado + 3; i++) {
+            for (int j = columnaInicialCuadrado; j < columnaInicialCuadrado + 3; j++) {
                 if (matriz[i][j] == numero) {
                     return false;
                 }
@@ -90,7 +147,7 @@ public class LogicaSudoku {
         // Recorre los vecinos de fila y columna
         for (int i = 0; i < matriz.length; i++) {
             for (int j = 0; j < matriz[i].length; j++) {
-                if (i == row || j == col) {
+                if (i == fila || j == col) {
                     if (matriz[i][j] == numero) {
                         return false;
                     }
@@ -99,13 +156,25 @@ public class LogicaSudoku {
         }
         return true;
     }
-    
+
     public void cambiarValor(int fila, int col, int valor) {
         matrizInicial[fila][col] = valor;
         reiniciar();
     }
-    
-    // Esto es simplemente para la demostracion, no es necesario y no resuelve el sudoku
+
+    public int[][] getMatriz() {
+        return matriz;
+    }
+
+    public boolean esCeldaFija(int fila, int col) {
+        return esFija[fila][col];
+    }
+
+    // Esto es simplemente para la demostracion de como funciona, no es necesario y no resuelve el sudoku
+    private int indicePaso = 0;
+    private boolean terminado = false;
+    private boolean sinSolucion = false;
+
     public boolean darUnPaso() {
         if (terminado || sinSolucion) {
             return false;
@@ -121,7 +190,6 @@ public class LogicaSudoku {
         int inicioK = matriz[fila][col] + 1;
 
         for (int k = inicioK; k <= 9; k++) {
-            contadorComprobaciones++;
             if (comprobarNumero(k, fila, col, matriz)) {
                 matriz[fila][col] = k;
                 indicePaso++;
@@ -131,7 +199,6 @@ public class LogicaSudoku {
                 return true;
             }
         }
-        // 
         matriz[fila][col] = 0;
         indicePaso--;
         if (indicePaso < 0) {
@@ -139,28 +206,5 @@ public class LogicaSudoku {
             return false;
         }
         return true;
-    }
-
-    public int[][] getMatriz() {
-        return matriz;
-    }
-
-    public boolean esCeldaFija(int fila, int col) {
-        return esFija[fila][col];
-    }
-    
-    public int[] getCeldaActualPaso() {
-        if (terminado || sinSolucion || indicePaso < 0 || indicePaso >= huecos.size()) {
-            return null;
-        }
-        return huecos.get(indicePaso);
-    }
-
-    public boolean isTerminado() {
-        return terminado;
-    }
-
-    public boolean isSinSolucion() {
-        return sinSolucion;
     }
 }

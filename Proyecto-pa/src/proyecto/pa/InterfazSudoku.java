@@ -12,7 +12,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(InterfazSudoku.class.getName());
     private final javax.swing.JTextField[][] celdas = new javax.swing.JTextField[9][9];
-    private final LogicaSudoku solver = new LogicaSudoku();
+    private final LogicaSudoku sudoku = new LogicaSudoku();
     /**
      * Creates new form InterfazSudoku
      */
@@ -46,8 +46,7 @@ public class InterfazSudoku extends javax.swing.JFrame {
                         else {
                             val = Integer.parseInt(txt);
                         }
-                        //txt.isEmpty() ? 0 : Integer.parseInt(txt);
-                        solver.cambiarValor(fila, col, val);
+                        sudoku.cambiarValor(fila, col, val);
                         refrescarVista();
                     }
                 });
@@ -63,27 +62,20 @@ public class InterfazSudoku extends javax.swing.JFrame {
     }
     
     private void refrescarVista() {
-        int[][] actual = solver.getMatriz();
-        int[] celdaActiva = solver.getCeldaActualPaso();
+        int[][] actual = sudoku.getMatriz();
         
-        jLabel1.setText("Numero de comprobaciones: " + solver.contadorComprobaciones);
+        jLabel1.setText("Numero de comprobaciones: " + sudoku.contadorComprobaciones);
         
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 9; j++) {
                 int val = actual[i][j];
                 celdas[i][j].setText(val == 0 ? "" : String.valueOf(val));
-                if (solver.esCeldaFija(i, j)) {
+                if (sudoku.esCeldaFija(i, j)) {
                     celdas[i][j].setBackground(new java.awt.Color(230, 233, 240));
                     celdas[i][j].setForeground(java.awt.Color.BLACK);
                 } else {
                     celdas[i][j].setBackground(java.awt.Color.WHITE);
                     celdas[i][j].setForeground(new java.awt.Color(180, 25, 40));
-                    
-                    if(celdaActiva != null && celdaActiva[0] == i && celdaActiva[1] == j) {
-                        celdas[i][j].setBackground(new java.awt.Color(255, 248, 195));
-                    } else {
-                        celdas[i][j].setBackground(java.awt.Color.WHITE);
-                    }
                 }
             }
         }
@@ -158,29 +150,31 @@ public class InterfazSudoku extends javax.swing.JFrame {
     private void initComponents() {
 
         panelTablero = new javax.swing.JPanel();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
-        jButton5 = new javax.swing.JButton();
+        botonResolver = new javax.swing.JButton();
+        botonAvanzar = new javax.swing.JButton();
+        botonBacktracking = new javax.swing.JButton();
+        botonHeuristica = new javax.swing.JButton();
+        botonReiniciar = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         panelTablero.setLayout(new java.awt.GridLayout(9, 9));
 
-        jButton1.setLabel("Resolver");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        botonResolver.setLabel("Resolver");
+        botonResolver.addActionListener(this::botonResolverActionPerformed);
 
-        jButton2.setText("Avanzar");
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        botonAvanzar.setText("Avanzar");
+        botonAvanzar.addActionListener(this::botonAvanzarActionPerformed);
 
-        jButton3.setText("Resolver con backtracking");
+        botonBacktracking.setText("Resolver con backtracking");
+        botonBacktracking.addActionListener(this::botonBacktrackingActionPerformed);
 
-        jButton4.setText("Resolver con heurística");
+        botonHeuristica.setText("Resolver con heurística");
+        botonHeuristica.addActionListener(this::botonHeuristicaActionPerformed);
 
-        jButton5.setText("Reiniciar");
-        jButton5.addActionListener(this::jButton5ActionPerformed);
+        botonReiniciar.setText("Reiniciar");
+        botonReiniciar.addActionListener(this::botonReiniciarActionPerformed);
 
         jLabel1.setText("Numero de comprobaciones: ");
 
@@ -192,15 +186,15 @@ public class InterfazSudoku extends javax.swing.JFrame {
                 .addGap(27, 27, 27)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jButton3)
+                        .addComponent(botonBacktracking)
                         .addGap(18, 18, 18)
-                        .addComponent(jButton4))
+                        .addComponent(botonHeuristica))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(jButton1)
+                        .addComponent(botonResolver)
                         .addGap(59, 59, 59)
-                        .addComponent(jButton2)
+                        .addComponent(botonAvanzar)
                         .addGap(51, 51, 51)
-                        .addComponent(jButton5))
+                        .addComponent(botonReiniciar))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(6, 6, 6)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -215,42 +209,52 @@ public class InterfazSudoku extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton3)
-                    .addComponent(jButton4))
+                    .addComponent(botonBacktracking)
+                    .addComponent(botonHeuristica))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(panelTablero, javax.swing.GroupLayout.DEFAULT_SIZE, 254, Short.MAX_VALUE)
                 .addGap(11, 11, 11)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton2)
-                    .addComponent(jButton1)
-                    .addComponent(jButton5)))
+                    .addComponent(botonAvanzar)
+                    .addComponent(botonResolver)
+                    .addComponent(botonReiniciar)))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void botonResolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonResolverActionPerformed
         // TODO add your handling code here:
-        if(solver.resolver()) {
+        if(sudoku.resolver()) {
             refrescarVista();
         } else {
-            javax.swing.JOptionPane.showMessageDialog(this, "No se encontro solucion");
+            javax.swing.JOptionPane.showMessageDialog(this, "El sudoku no tiene solucion");
         }
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_botonResolverActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void botonAvanzarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonAvanzarActionPerformed
         // TODO add your handling code here:
-        solver.darUnPaso();
+        sudoku.darUnPaso();
         refrescarVista();
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_botonAvanzarActionPerformed
 
-    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+    private void botonReiniciarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonReiniciarActionPerformed
         // TODO add your handling code here:
-        solver.reiniciar();
+        sudoku.reiniciar();
         refrescarVista();
-    }//GEN-LAST:event_jButton5ActionPerformed
+    }//GEN-LAST:event_botonReiniciarActionPerformed
+
+    private void botonBacktrackingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonBacktrackingActionPerformed
+        // TODO add your handling code here:
+        sudoku.backtracking = true;
+    }//GEN-LAST:event_botonBacktrackingActionPerformed
+
+    private void botonHeuristicaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonHeuristicaActionPerformed
+        // TODO add your handling code here:
+        sudoku.backtracking = false;
+    }//GEN-LAST:event_botonHeuristicaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -278,11 +282,11 @@ public class InterfazSudoku extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JButton jButton5;
+    private javax.swing.JButton botonAvanzar;
+    private javax.swing.JButton botonBacktracking;
+    private javax.swing.JButton botonHeuristica;
+    private javax.swing.JButton botonReiniciar;
+    private javax.swing.JButton botonResolver;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel panelTablero;
     // End of variables declaration//GEN-END:variables
